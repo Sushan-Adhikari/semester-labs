@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes to the semester labs</title>
+<meta name="description" content="Why the shortest job goes first, what taking turns costs, how memory gets holes, and what went wrong in 2024.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="notes.css">
+
+<header>
+  <h1><img src="logo.svg" width="44" height="44" alt=""> Notes to the labs</h1>
+  <p>A computer has one processor for a hundred programs, and one memory for all of them. Somebody has to decide who is next, and who gets which place.</p>
+  <nav aria-label="On this page"><a href="./">Back to the labs</a><a href="#next">Who is next</a><a href="#place">Where does it fit</a><a href="#built">How it is built</a></nav>
+</header>
+
+<main>
+<section id="next" class="paper">
+  <h2>Who is next?</h2>
+  <div class="cols">
+    <div><p>In the lab a customer is a program, a teller is a processor core, and a minute is a few thousandths of a second. Three times matter to each customer:</p>
+    <table class="words"><tbody><tr><th>Waiting</th><td>leaves − arrives − needs</td></tr><tr><th>First seen</th><td>first turn − arrives</td></tr><tr><th>Finished</th><td>leaves − arrives</td></tr></tbody></table>
+    <p>A program that calculates all night only cares about the end. A program with a button cares about being seen soon. No rule is best for both.</p></div>
+    <svg viewBox="0 0 440 190" role="img" aria-label="A customer arrives, is seen first, waits again, and leaves"><path d="M20 90H420"/><g class="turns"><rect x="130" y="66" width="70" height="48"/><rect x="300" y="66" width="90" height="48"/></g><path class="tick" d="M40 78V102M390 60V120"/><text x="40" y="126">arrives</text><text x="165" y="96">turn</text><text x="345" y="96">turn</text><text x="390" y="140">leaves</text><path class="span" d="M40 42V34H130V42"/><text x="85" y="24">first seen</text><path class="span" d="M40 156V164H390V156"/><text x="215" y="183">finished after</text><text x="85" y="84" class="soft">waits</text><text x="250" y="84" class="soft">waits</text></svg>
+  </div>
+
+  <h3>Why the shortest goes first</h3>
+  <div class="cols">
+    <div><p>Four customers are there from the start. Everybody waits for all who are in front. So the first one counts three times, the second twice, the third once, and the last not at all:</p>
+    <math display="block"><mi>W</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><msub><mi>t</mi><mi>i</mi></msub></math>
+    <p>Swap two neighbours. If the longer one was in front, the sum gets smaller by exactly the difference. When no swap helps any more, they are in order of length. This is the whole proof.</p></div>
+    <div><div id="queue" class="queue"></div><p id="sum" role="status"></p></div>
+  </div>
+
+  <h3>What taking turns costs</h3>
+  <div class="cols">
+    <div><p>With <i>n</i> customers and turns of <i>q</i> minutes, nobody waits longer than this to be seen:</p>
+    <math display="block"><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>q</mi></math>
+    <p>The chart shows the four customers of the lab. With short turns everybody is seen soon, while the waiting in total does not get much better or worse. With turns of 9 minutes everybody is done in one go, and that is first come, first served again. In a real processor each change also costs time, so turns must not be too short.</p></div>
+    <figure><svg id="turns" viewBox="0 0 440 270" role="img" aria-label="Average waiting and time until first seen, for turns of 1 to 9 minutes"></svg></figure>
+  </div>
+</section>
+
+<section id="place">
+  <h2>Where does it fit?</h2>
+  <div class="cols">
+    <div><p>When programs close, they leave holes. The sum of the holes may be large enough for a new program while no single hole is. This is the problem of all four rules, and each of them guesses in its own way.</p>
+    <label>A new program needs <input id="need" type="range" min="1" max="20" value="7"><output></output></label></div>
+    <div><div class="strip" id="holes"></div><div class="flags" id="flags"></div><p id="holes-say" role="status"></p></div>
+  </div>
+
+  <h3>The buddy system</h3>
+  <div class="cols">
+    <div><p>It only knows blocks of 1, 2, 4, 8 and so on. A program with 10 cells gets 16, and 6 are lost inside. In return, everything is simple. A block is made by halving a larger one, and the other half is its buddy. The address of the buddy differs in a single bit, so it is found in one step, and two free buddies become one block again:</p>
+    <math display="block"><mtext>size</mtext><mo>=</mo><msup><mn>2</mn><mrow><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mtext>need</mtext><mo stretchy="false">⌉</mo></mrow></msup><mo>,</mo><mspace width="0.7em"/><mtext>buddy</mtext><mo>=</mo><mtext>start</mtext><mo>⊕</mo><mtext>size</mtext></math>
+    <p>Linux manages its memory pages in this way.</p></div>
+    <div><svg id="tree" viewBox="0 0 440 230" role="img" aria-label="64 cells are halved until the block fits"></svg><p id="tree-say" role="status"></p></div>
+  </div>
+
+  <h3>Which rule is best?</h3>
+  <div class="cols">
+    <div><p>I gave the same 200 random days to all of them. Programs of 1 to 16 cells open and close in 64 cells of memory. The chart shows how often each rule had to refuse a program.</p>
+    <p>The first three are nearly the same, so the simplest one is a good choice. The buddy system refuses more, because of what it loses inside the blocks.</p>
+    <p><button id="again">Try 200 other days</button></p></div>
+    <figure><dl class="bars" id="refused"></dl><figcaption id="asked"></figcaption></figure>
+  </div>
+</section>
+
+<section id="built" class="paper">
+  <h2>How it is built</h2>
+  <ol class="loop"><li><b>New customers</b>join the queue</li><li><b>Who is done?</b>Leaves, or goes to the end of the queue</li><li><b>A teller is free?</b>The rule picks the next one</li><li><b>One minute later</b>start again, until nobody is left</li></ol>
+  <p>The order matters. If a turn ends in the same minute in which somebody arrives, the new one is in front.</p>
+  <div class="cols">
+    <div><h3>What went wrong in 2024</h3><ul><li>The buddy system refused the first program. The code asked <code>if allocation:</code>, and address 0 counts as “no”.</li><li>Next fit forgot where it was, so it did the same as first fit.</li><li>Best fit counted all free cells after a place, not the size of the hole.</li><li>Round robin never wrote down who was served, so it could not print the averages.</li></ul><p>Mistakes like these are easy to miss, because a picture still appears. That is why the new code is compared with results worked out by hand, and with thousands of random cases.</p></div>
+    <div><h3>What is missing</h3><ul><li><b>The future.</b> A real processor does not know how long a program will need. It has to guess from what the program did before.</li><li><b>Priorities.</b> A sound must not stop because of a large copy job.</li><li><b>Pages.</b> Today memory is cut into equal pages, so a program can be spread over many holes. A lab about pages that come and go would be next.</li></ul></div>
+  </div>
+</section>
+</main>
+
+<footer><p>By Sushan Adhikari. <a href="https://github.com/Sushan-Adhikari/semester-labs">Code, tests and the original programs</a></p></footer>
+<script type="module" src="notes.js"></script>
+</html>

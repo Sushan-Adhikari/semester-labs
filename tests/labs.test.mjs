@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { schedule } from '../web/bank.js';
 import { Memory } from '../web/memory.js';
+import { trial, waiting } from '../web/trials.js';
 
 let seed = 7;
 const random = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
@@ -90,5 +91,16 @@ test('memory: each rule is sometimes the only one with room for the last program
     const m = new Memory(64, rule); let n = 0, start;
     for (const s of steps) if (typeof s === 'string') m.free(s); else start = m.allocate('ABCDEFGH'[n++], s);
     assert.equal(start >= 0, rule === winner, `${winner}'s example with ${rule}`);
+  }
+});
+
+test('notes: the sum of waiting is the one from the simulation', () => {
+  for (const needs of [[9, 3, 6, 2], [2, 3, 6, 9], [5], [4, 4]]) assert.ok(Math.abs(waiting(needs) / needs.length - schedule(people(...needs), { rule: 'fcfs' }).wait) < 1e-9);
+});
+test('notes: on random days the first three rules are close, and the buddy system refuses more', () => {
+  for (const s of [7, 11, 99]) {
+    const { first, next, best, buddy } = trial({ seed: s }).refused;
+    assert.ok(Math.max(first, next, best) - Math.min(first, next, best) < 0.02);
+    assert.ok(buddy > 1.2 * first);
   }
 });

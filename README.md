@@ -11,6 +11,8 @@ Two small labs to play with. Each one gives the same input to different rules, s
 - **Bank queue**: change when customers come and how long they need. See who waits with first come first served, shortest job first, and taking turns. This is how a processor chooses between programs.
 - **Memory**: open programs of different sizes, and press one to close it. First fit, next fit, best fit and the buddy system place the same programs, and end up with different holes.
 
+The [notes](https://sushan-adhikari.github.io/semester-labs/notes.html) explain why the shortest job goes first, what taking turns costs, how the buddy system finds its buddy, and what a random experiment says about the four rules.
+
 ## Where it comes from
 
 The labs began as my operating systems work at Kathmandu University, in May and June 2024. The original programs are in [`legacy/`](legacy/), with my algorithms and computer graphics labs from the 6th semester. I rebuilt these two for the web in December 2026.

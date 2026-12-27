@@ -10,14 +10,14 @@
 <header>
   <h1><img src="logo.svg" width="44" height="44" alt=""> Semester labs</h1>
   <p>Give the same input to different rules and see what changes.</p>
-  <nav aria-label="Labs"><a href="#bank">Bank queue</a><a href="#memory">Memory</a></nav>
+  <nav aria-label="Labs"><a href="#bank">Bank queue</a><a href="#memory">Memory</a><a href="notes.html">Notes: how and why</a></nav>
 </header>
 
 <main>
   <section id="bank" aria-labelledby="h-bank">
     <div class="side">
       <h2 id="h-bank">Who is next at the bank?</h2>
-      <p>A processor chooses between programs like a bank chooses between customers. Change the customers and compare three ways to choose.</p>
+      <p>A processor chooses between programs like a bank chooses between customers. Change the customers and compare three ways to choose. <a href="notes.html#next">Why does the shortest go first?</a></p>
       <table>
         <thead><tr><th scope="col">Customer</th><th scope="col">Arrives</th><th scope="col">Needs</th><td></td></tr></thead>
         <tbody id="people"></tbody>
@@ -32,7 +32,7 @@
   <section id="memory" aria-labelledby="h-memory">
     <div class="side">
       <h2 id="h-memory">Where does it fit?</h2>
-      <p>Programs come and go, and memory gets holes. Four rules get the same programs. Press a program to close it everywhere.</p>
+      <p>Programs come and go, and memory gets holes. Four rules get the same programs. Press a program to close it everywhere. <a href="notes.html#place">Which rule is best?</a></p>
       <label>Size <input id="size" type="range" min="1" max="32" value="10"><output></output></label>
       <p class="row"><button id="add-program">Open a program</button><button id="example">Show an example</button><button id="clear">Clear</button></p>
       <p id="said" role="status"></p>
