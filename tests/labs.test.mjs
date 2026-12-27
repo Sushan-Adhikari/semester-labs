@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { schedule } from '../web/bank.js';
 import { Memory } from '../web/memory.js';
-import { fft, circles, joints, resample, distance } from '../web/fourier.js';
 
 let seed = 7;
 const random = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
@@ -92,28 +91,4 @@ test('memory: each rule is sometimes the only one with room for the last program
     for (const s of steps) if (typeof s === 'string') m.free(s); else start = m.allocate('ABCDEFGH'[n++], s);
     assert.equal(start >= 0, rule === winner, `${winner}'s example with ${rule}`);
   }
-});
-
-const line = Array.from({ length: 64 }, () => [random(200) - 100, random(200) - 100]);
-
-test('Fourier: the fast way gives the same as the definition', () => {
-  fft(line).forEach(([x, y], k) => {
-    let a = 0, b = 0;
-    line.forEach(([p, q], t) => { const w = (-2 * Math.PI * k * t) / 64; a += p * Math.cos(w) - q * Math.sin(w); b += p * Math.sin(w) + q * Math.cos(w); });
-    assert.ok(Math.hypot(a - x, b - y) < 1e-8);
-  });
-  assert.throws(() => fft(line.slice(0, 6)));
-});
-
-test('Fourier: all circles give the line back, and each one brings it closer', () => {
-  const list = circles(line);
-  line.forEach(([x, y], k) => { const [a, b] = joints(list, k / 64).at(-1); assert.ok(Math.hypot(a - x, b - y) < 1e-9); });
-  let before = Infinity;
-  for (let n = 1; n <= 64; n++) { const d = distance(line, list.slice(0, n)); assert.ok(d <= before + 1e-9); before = d; }
-});
-
-test('Fourier: a circle needs one circle, and points are spread evenly', () => {
-  const round = Array.from({ length: 128 }, (_, k) => [5 + 3 * Math.cos((2 * Math.PI * k) / 128), 3 * Math.sin((2 * Math.PI * k) / 128)]);
-  assert.ok(distance(round, circles(round).slice(0, 2)) < 1e-9);
-  assert.deepEqual(resample([[0, 0], [4, 0], [4, 4], [0, 4]], 8), [[0, 0], [2, 0], [4, 0], [4, 2], [4, 4], [2, 4], [0, 4], [0, 2]]);
 });

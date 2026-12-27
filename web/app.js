@@ -1,6 +1,5 @@
 import { schedule } from './bank.js';
 import { Memory } from './memory.js';
-import { circles, joints, resample, distance } from './fourier.js';
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...children) => {
@@ -100,73 +99,3 @@ $('add-program').onclick = () => { open(+$('size').value); drawStrips(); };
 $('clear').onclick = () => { reset(); $('said').textContent = 'Memory is empty.'; drawStrips(); };
 $('example').onclick = () => { reset(); for (const step of EXAMPLE) typeof step === 'number' ? open(step) : close(step); drawStrips(); };
 $('example').click();
-
-// ---------- Fourier ----------
-const N = 512, turn = (n, f) => Array.from({ length: n }, (_, i) => f((2 * Math.PI * i) / n, i));
-const SHAPES = { // about 2 wide, y down
-  Heart: turn(200, (a) => [Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]),
-  Mountains: [[-1.3, .5], [-.95, -.05], [-.8, .08], [-.45, -.5], [-.3, -.3], [-.2, -.38], [.15, -.85], [.4, -.4], [.5, -.48], [.8, 0], [.95, -.12], [1.3, .5]],
-  Star: turn(10, (a, i) => [(i % 2 ? .42 : 1) * Math.sin(a), -(i % 2 ? .42 : 1) * Math.cos(a)]),
-  Square: [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]],
-};
-const board = $('board'), pen = board.getContext('2d');
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-let points, list, trail, drawing = null, time = 0, playing = !still.matches, last = 0, width = 0, height = 0, visible = true;
-
-// the slider goes up slowly at first: 1 to 512 circles
-const amount = () => Math.round(N ** ((+$('count').value - 1) / 99));
-function use(line) { points = resample(line, N); list = circles(points); time = 0; choose(); }
-function choose() {
-  const some = list.slice(0, amount() + 1); // and the centre
-  trail = Array.from({ length: N }, (_, k) => joints(some, k / N).at(-1));
-  $('count').parentElement.querySelector('output').value = amount() > N - 1 ? N - 1 : amount();
-  const off = distance(points, some) * Math.min(width, height) / 2.6;
-  $('far').textContent = off < .05 ? 'The drawing is the same as the line.' : `The drawing is about ${off < 10 ? off.toFixed(1) : Math.round(off)} pixels away from the line.`;
-  if (!playing) paint();
-}
-const scale = () => Math.min(width, height) / 2.6;
-const path = (line, colour, thick, closed) => {
-  pen.beginPath(); line.forEach(([x, y]) => pen.lineTo(x, y)); if (closed) pen.closePath();
-  pen.strokeStyle = colour; pen.lineWidth = thick / scale(); pen.stroke();
-};
-function paint() {
-  const s = scale(), dpr = devicePixelRatio;
-  pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, board.width, board.height);
-  pen.setTransform(s * dpr, 0, 0, s * dpr, board.width / 2, board.height / 2); pen.lineJoin = pen.lineCap = 'round';
-  if (drawing) return path(drawing, '#fff', 3);
-  path(points, '#5d78b8', 1.5, true);
-  const some = list.slice(0, amount() + 1), arms = joints(some, time), until = Math.round(time * N);
-  if (playing) { path(trail, 'rgb(255 194 51 / .28)', 3, true); path(trail.slice(0, until + 1), '#ffc233', 3); } else path(trail, '#ffc233', 3, true);
-  some.slice(1).forEach(({ radius }, i) => {
-    if (radius * s < 1.5) return;
-    pen.beginPath(); pen.arc(...arms[i], radius, 0, 7); pen.strokeStyle = 'rgb(190 208 250 / .5)'; pen.lineWidth = 1 / s; pen.stroke();
-  });
-  path(arms, '#fff', 1.6);
-  pen.beginPath(); pen.arc(...arms.at(-1), 5 / s, 0, 7); pen.fillStyle = '#fff'; pen.fill();
-}
-function tick(now) {
-  if (playing && visible && points) { if (!drawing) time = (time + Math.min(now - last, 60) / 12000) % 1; paint(); }
-  last = now; requestAnimationFrame(tick);
-}
-const spot = (e) => { const r = board.getBoundingClientRect(); return [(e.clientX - r.left - width / 2) / scale(), (e.clientY - r.top - height / 2) / scale()]; };
-board.addEventListener('pointerdown', (e) => { board.setPointerCapture(e.pointerId); drawing = [spot(e)]; paint(); });
-board.addEventListener('pointermove', (e) => { if (drawing) { drawing.push(spot(e)); paint(); } });
-const finish = () => {
-  if (!drawing) return;
-  const line = drawing; drawing = null;
-  const length = line.reduce((d, p, i) => d + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0);
-  if (length > .2) use(line); else paint(); // a tap is not a drawing
-};
-board.addEventListener('pointerup', finish); board.addEventListener('pointercancel', finish);
-$('shapes').append(...Object.keys(SHAPES).map((name) => make('button', { textContent: name, onclick: () => use(SHAPES[name]) })));
-$('count').addEventListener('input', choose);
-const label = () => { $('play').textContent = playing ? 'Pause' : 'Play'; };
-$('play').onclick = () => { playing = !playing; label(); paint(); };
-new ResizeObserver(() => {
-  width = board.clientWidth; height = board.clientHeight;
-  board.width = width * devicePixelRatio; board.height = height * devicePixelRatio;
-  if (points) choose(); else use(SHAPES.Mountains);
-  paint();
-}).observe(board);
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(board);
-label(); requestAnimationFrame(tick);
