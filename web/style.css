@@ -10,7 +10,7 @@ nav { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; }
 a { color: inherit; text-underline-offset: .2em; }
 h2 { margin: 0 0 .5rem; font-size: 1.75rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
 section { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 1.5rem 4rem; align-items: start; padding-block: 3.4rem; }
-#bank { background: #e6f2ee; }
+#bank { background: #fff 0 0 / 24px 24px; background-image: linear-gradient(#e3eaf7 1px, transparent 1px), linear-gradient(90deg, #e3eaf7 1px, transparent 1px); border-block: 1px solid var(--line); } /* squared paper */
 #memory { background: #fff; }
 .side p { margin: 0 0 1.1rem; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; }
