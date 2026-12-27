@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester labs</title>
+<meta name="description" content="Three small labs to play with: a bank queue, a strip of memory, and drawings made of circles.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+
+<header>
+  <h1><img src="logo.svg" width="44" height="44" alt=""> Semester labs</h1>
+  <p>Give the same input to different rules and see what changes.</p>
+  <nav aria-label="Labs"><a href="#bank">Bank queue</a><a href="#memory">Memory</a><a href="#fourier">Fourier circles</a></nav>
+</header>
+
+<main>
+  <section id="bank" aria-labelledby="h-bank">
+    <div class="side">
+      <h2 id="h-bank">Who is next at the bank?</h2>
+      <p>A processor chooses between programs like a bank chooses between customers. Change the customers and compare three ways to choose.</p>
+      <table>
+        <thead><tr><th scope="col">Customer</th><th scope="col">Arrives</th><th scope="col">Needs</th><td></td></tr></thead>
+        <tbody id="people"></tbody>
+      </table>
+      <p class="row"><button id="add-person">Add a customer</button><button id="new-day">Random day</button></p>
+      <label>Tellers <input id="tellers" type="range" min="1" max="3" value="1"><output></output></label>
+      <label>Minutes per turn <input id="quantum" type="range" min="1" max="5" value="2"><output></output></label>
+    </div>
+    <div class="results" id="banks" aria-live="polite"></div>
+  </section>
+
+  <section id="memory" aria-labelledby="h-memory">
+    <div class="side">
+      <h2 id="h-memory">Where does it fit?</h2>
+      <p>Programs come and go, and memory gets holes. Four rules get the same programs. Press a program to close it everywhere.</p>
+      <label>Size <input id="size" type="range" min="1" max="32" value="10"><output></output></label>
+      <p class="row"><button id="add-program">Open a program</button><button id="example">Show an example</button><button id="clear">Clear</button></p>
+      <p id="said" role="status"></p>
+    </div>
+    <div class="results" id="strips"></div>
+  </section>
+
+  <section id="fourier" aria-labelledby="h-fourier">
+    <div class="side">
+      <h2 id="h-fourier">Draw with circles</h2>
+      <p>Draw one line on the board. Turning circles, one on the end of the other, will draw it again. That is a Fourier series.</p>
+      <label>Circles <input id="count" type="range" min="1" max="100" value="38"><output></output></label>
+      <p id="far" role="status"></p>
+      <p class="row" id="shapes"></p>
+      <p class="row"><button id="play">Pause</button></p>
+    </div>
+    <canvas id="board" aria-label="Board to draw on. The buttons beside it draw ready shapes."></canvas>
+  </section>
+</main>
+
+<footer>
+  <p>By Sushan Adhikari. The first two labs began as my operating systems work at Kathmandu University in 2024. <a href="https://github.com/Sushan-Adhikari/semester-labs">Code, tests and the original programs</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</html>
